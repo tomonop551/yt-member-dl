@@ -1,18 +1,20 @@
 [project]
 name = "yt-member-dl"
 version = "0.1.0"
-description = "Add your description here"
+description = "YouTube の単一動画をダウンロードするツール（メンバーシップ限定対応）"
 readme = "README.md"
 authors = [
     { name = "tomonop551", email = "tomods1203@gmail.com" }
 ]
 requires-python = ">=3.13"
+license = "MIT"
 dependencies = [
     "yt-dlp>=2026.12.12",
 ]
 
 [project.scripts]
-yt-member-dl = "yt_member_dl:main"
+yt-member-dl = "yt_member_dl.cli:main"
+yt-member-dl-gui = "yt_member_dl.gui:main"
 
 [build-system]
 requires = ["uv_build>=0.12.13,<0.13.0"]

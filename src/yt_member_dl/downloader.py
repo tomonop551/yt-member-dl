@@ -10,6 +10,7 @@ from collections.abc import Callable
 from yt_dlp import YoutubeDL
 
 from .models import AuthConfig, AuthMethod, DownloadRequest, DownloadResult
+from .runtime_paths import bundled_binary
 
 
 def build_ydl_opts(req: DownloadRequest) -> dict:
@@ -24,12 +25,23 @@ def build_ydl_opts(req: DownloadRequest) -> dict:
         "noplaylist": True,  # チャンネル/再生リストURLが来ても単一動画として扱う
         # yt-dlp は既定で deno のみ。node 等も探索させないとJS解決が出来ず
         # 高品質フォーマットが一切見えない（2025以降の仕様で必須級）
-        "js_runtimes": {"node": {}, "deno": {}, "bun": {}},
+        "js_runtimes": _js_runtimes(),
         "quiet": True,
         "no_warnings": True,
     }
+    ffmpeg = bundled_binary("ffmpeg")
+    if ffmpeg:
+        opts["ffmpeg_location"] = os.path.dirname(ffmpeg)
     _apply_auth(opts, req.auth)
     return opts
+
+
+def _js_runtimes() -> dict:
+    """同梱 deno があればそれを、無ければ PATH 探索に任せる。"""
+    deno = bundled_binary("deno")
+    if deno:
+        return {"deno": {"path": deno}}
+    return {"node": {}, "deno": {}, "bun": {}}
 
 
 def _apply_auth(opts: dict, auth: AuthConfig) -> None:

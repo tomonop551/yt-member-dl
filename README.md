@@ -1,49 +1,42 @@
 # yt-member-dl
 
-YouTube の動画をダウンロードするデスクトップツール。**メンバーシップ限定動画に対応**し、CLI と GUI の両方から使えます。
+YouTube の動画をダウンロードするアプリ。**メンバーシップ限定動画に対応**しています。
 
-- ブラウザのログイン情報を**自動で借用**するので、アカウント入力も Cookie の書き出しも不要
-- チャンネル/再生リストの URL から動画を一覧表示して、**選んでダウンロード**
-- PC に詳しくない人でも GUI でクリックだけで使えることを目標に作っています
+- **ダブルクリックで開くアプリ（macOS）** — コマンド不要・インストールは zip を解凍して Applications に移動するだけ
+- ブラウザのログイン情報を**自動で使う**ので、アカウント入力の画面は一切出ません
+- チャンネルの URL を貼ると動画が一覧表示され、**チェックして選んでダウンロード**
+- 開発者向けに CLI も同等機能で使えます
 
-## Requirements
+## アプリとして使う（いちばん簡単）
 
-- macOS（Windows/Linux でも動くはずですが未検証）
-- YouTube にログイン済みのブラウザ（Chrome / Edge / Brave / Firefox / Safari）
-- [uv](https://docs.astral.sh/uv/)（開発時）と Node.js（yt-dlp が高品質フォーマットを解決するのに必要）
-- ffmpeg（1080p 超の映像・音声マージに必要。`brew install ffmpeg`）
+1. このページの **Releases** から `yt-member-dl-macos-arm64.zip` をダウンロード
+2. zip をダブルクリックして解凍
+3. 「YT Member Downloader.app」を Applications フォルダにドラッグして開く
+4. YouTube の URL を貼り付けて「読み込み」→ 動画にチェック →「ダウンロード開始」
 
-## GUI で使う
+> 初めて開くときに「開発元を確認できません」と出たら: アプリを **右クリック → 開く** を選んでください（このアプリは個人配布で Apple の有料公証を受けていないため、初回だけこの確認が出ます。2回目以降は普通のダブルクリックで開きます）。
 
-```bash
-uv run yt-member-dl-gui
-```
+保存された動画は既定で `~/Downloads/yt-member-dl` フォルダに入ります。保存先はアプリ内の「保存先」ボタンで変えられます。
 
-1. URL を貼り付けて「読み込み」
-2. チャンネル URL なら動画一覧が出るのでチェックを入れる（単一動画 URL ならそのまま1本読み込まれる）
-3. 「ダウンロード開始」
+対応: Apple Silicon の macOS（M1 以降）。Intel Mac / Windows はまだ未対応です。
 
-認証は起動時に自動検出したブラウザのセッションを使います。画面にログイン入力欄は現れません。
+## CLI で使う（開発者向け）
 
-## CLI で使う
+ソースから:
 
 ```bash
-# 単一動画（認証は自動検出）
-uv run yt-member-dl "https://www.youtube.com/watch?v=xxxx"
-
-# チャンネル/再生リストから番号で選ぶ（対話）
-uv run yt-member-dl "https://www.youtube.com/@channel/videos"
-
-# 番号を指定して実行（スクリプト向け）
+git clone https://github.com/tomonop551/yt-member-dl && cd yt-member-dl
+uv sync
+uv run yt-member-dl "https://www.youtube.com/watch?v=xxxx"          # 単一動画（認証は自動検出）
+uv run yt-member-dl "https://www.youtube.com/@channel/videos"       # チャンネルから選んでDL
 uv run yt-member-dl "https://www.youtube.com/@channel/videos" -s 1,3-5
-
-# ブラウザ指定 / cookies.txt / 保存先 / 無認証
-uv run yt-member-dl -b firefox -o ./videos "https://youtu.be/xxxx"
-uv run yt-member-dl -c cookies.txt "https://youtu.be/xxxx"
-uv run yt-member-dl -b none "https://youtu.be/xxxx"
+uv run yt-member-dl-gui                                              # Tkinter GUI（開発モード）
 ```
 
-保存ファイルは `<video_id>.mp4` で、同じ ID が既にあれば yt-dlp の既定でスキップされます。
+## Requirements（CLI / 開発時）
+
+- [uv](https://docs.astral.sh/uv/) と Python 3.13
+- Node.js など JSランタイムと ffmpeg は**アプリ版には同梱済み**。CLI 開発時のみ必要（`brew install ffmpeg` など）
 
 ## アーキテクチャ
 
@@ -71,7 +64,14 @@ UI 適配層         cli.py / gui.py（お互いを知らない。どちらか�
 uv sync
 uv run pytest              # URL検証・選択解釈・オプション翻訳・認証検出の純関数テスト
 uv run ruff check src tests
+
+# .app 配布物をビルド（macOS arm64）
+bash scripts/fetch_vendor.sh   # ffmpeg / deno を vendor/ に取得
+bash scripts/build_app.sh      # dist/YT Member Downloader.app と zip を生成
 ```
+
+- `runtime_paths.py` が同梱モード（PyInstaller）と開発モードのパス差を吸収する。ダウンロード層はどちらから呼ばれても同じように動く
+- 同梱する ffmpeg / deno は Git に載せない（fetch_vendor.sh で再取得）
 
 ## 注意事項
 

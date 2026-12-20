@@ -1,6 +1,6 @@
 [project]
 name = "yt-member-dl"
-version = "0.1.0"
+version = "0.2.0"
 description = "YouTube の単一動画をダウンロードするツール（メンバーシップ限定対応）"
 readme = "README.md"
 authors = [
@@ -22,6 +22,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "pyinstaller>=6.22.3",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]

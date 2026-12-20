@@ -7,6 +7,7 @@ list_channel_videos / download を使う。UI 固有コードはここまでに�
 import argparse
 import os
 import sys
+from pathlib import Path
 
 from .auth_detect import auto_auth
 from .catalog import VideoEntry, list_channel_videos, pick
@@ -40,8 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "-o",
         "--output-dir",
-        default="downloads",
-        help="保存先ディレクトリ（デフォルト: ./downloads）",
+        default=str(Path.home() / "Downloads" / "yt-member-dl"),
+        help="保存先ディレクトリ（デフォルト: ~/Downloads/yt-member-dl）",
     )
     return p
 
